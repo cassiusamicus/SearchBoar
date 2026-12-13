@@ -104,13 +104,15 @@ glob patterns, the way the original two apps worked.
   drives (labeled Internal/Removable/SD Card) and their subfolders, each
   with a checkbox -- checking a drive cascades to its expanded subfolders,
   but any subfolder can be individually re-checked/unchecked; and
-  **Network**, discovered SMB shares and NFS exports. Network shares are
-  opt-in: check SMB shares/NFS exports, optionally enter SMB credentials,
-  then "Scan for Shares" -- an indeterminate progress bar and disabled
-  button make clear it's actually working during a scan that can take up
-  to two minutes, and if `nmap` isn't installed the scan still works (a
-  slower TCP-connect fallback probe), with the status line saying so rather
-  than an ambiguous "found nothing." Discovered SMB shares are themselves
+  **Network**, discovered SMB shares and NFS exports. Scanning still needs
+  an explicit "Scan for Shares" click, and mounting still needs explicitly
+  checking a discovered share, so the SMB shares/NFS exports checkboxes
+  (which just mean "look for these kinds of shares if I do scan") are
+  checked by default -- an indeterminate progress bar and disabled button
+  make clear a scan is actually working during a scan that can take up to
+  two minutes, and if `nmap` isn't installed the scan still works (a slower
+  TCP-connect fallback probe), with the status line saying so rather than
+  an ambiguous "found nothing." Discovered SMB shares are themselves
   expandable trees -- browsing into one lists its real subfolders live, via
   `smbclient`'s unmounted, no-privilege "ls" command, so a specific
   subfolder of a share can be selected instead of only the whole share; NFS
@@ -118,8 +120,13 @@ glob patterns, the way the original two apps worked.
   unprivileged way to browse inside one. The Range field is pre-filled from
   whichever network your last successful scan actually found something on,
   falling back to an auto-detected local subnet if you've never scanned
-  successfully. Only the shares/subfolders you actually check get mounted
-  when you search -- there's no "mount everything discovered" fallback,
+  successfully -- detection prefers a real LAN-facing interface with a
+  private (RFC 1918) address and an actual range to scan, skipping VPN/
+  virtual interfaces (Tailscale, WireGuard, Docker bridges, etc.) that
+  would otherwise produce a useless default (a VPN's own address is often a
+  single host with no range at all). Only the shares/subfolders you
+  actually check get mounted when you search -- there's no "mount
+  everything discovered" fallback,
   since blindly mounting every share on every LAN host means a wall of
   privilege-escalation prompts. All shares selected for one search are
   mounted in a single elevated batch (one `pkexec`/`sudo` prompt per

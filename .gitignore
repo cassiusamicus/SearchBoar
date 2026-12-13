@@ -1,3 +1,4 @@
 /searchboar
 /searchboar-cli
 *.test
+/searchboar-armv7

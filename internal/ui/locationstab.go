@@ -95,8 +95,17 @@ func newLocationsTab(a *App) *locationsTab {
 }
 
 func (t *locationsTab) build() fyne.CanvasObject {
+	// Checked by default: scanning still requires an explicit "Scan for
+	// Shares" click and mounting still requires explicitly checking a
+	// discovered share (see this tab's own doc comment), so there's no
+	// privilege-prompt or network-traffic cost to these two defaulting on
+	// -- unlike a scan actually running unprompted, checking the box just
+	// means a manually-triggered scan doesn't also require remembering to
+	// flip these first.
 	t.smbCheck = widget.NewCheck("SMB shares", func(bool) { t.refreshSelectedColumn() })
+	t.smbCheck.SetChecked(true)
 	t.nfsCheck = widget.NewCheck("NFS exports", func(bool) { t.refreshSelectedColumn() })
+	t.nfsCheck.SetChecked(true)
 
 	t.cidrEntry = widget.NewEntry()
 	t.cidrEntry.SetPlaceHolder("auto or 192.168.1.0/24")
